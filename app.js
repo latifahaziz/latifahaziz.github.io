@@ -35,7 +35,7 @@
   // ---------- hello: the name writes itself right to left, then the pen sets the dot ----------
   const hello = $('.hello');
   if (calm) hello.classList.add('write', 'ready');
-  else requestAnimationFrame(() => requestAnimationFrame(() => { hello.classList.add('write'); setTimeout(() => hello.classList.add('ready'), 1500); }));
+  else requestAnimationFrame(() => requestAnimationFrame(() => { hello.classList.add('write'); setTimeout(() => hello.classList.add('ready'), 150); }));
 
   // ---------- stages: one diagram per chapter, made of the same cells ----------
   const COL = { l: 'var(--lilac)', m: 'var(--mist)', d: 'var(--line)', v: 'var(--violet)', w: 'var(--violet-l)', s: 'var(--signal)' };
@@ -55,7 +55,7 @@
     // 2 one page per system, one fix found
     const fix = 2 * 8 + 5;
     S.push({ cells: i => { const k = Math.floor(i / 8), rr = i % 8; return { x: 17 + k * 13.2, y: 30 + rr * 7, s: 3.2, c: i === fix ? 's' : 'l', o: i === fix ? 1 : .8 }; },
-      labels: [{ t: 'Has anyone solved this before?', x: 50, y: 7, cls: 'c key' }, { t: 'one page per system', x: 12, y: 88, cls: '' }, { t: 'the fix that worked last time', x: 88, y: 88, cls: 'r sig' }],
+      labels: [{ t: 'how it’s built, who owns it, how it changed', x: 50, y: 7, cls: 'c key' }, { t: 'one page per system', x: 12, y: 88, cls: '' }, { t: 'the fix that worked last time', x: 88, y: 88, cls: 'r sig' }],
       wires: [{ d: [[50, 15], [43.4, 15], [43.4, 63]] }] });
     // 3 folders
     S.push({ cells: i => {
@@ -298,6 +298,16 @@
   viewer.addEventListener('close', () => lenis?.start());
 
   // ---------- light and dark ----------
+  // ---------- the side panel folds away, and comes back ----------
+  const foldBtn = $('#fold');
+  const syncFold = () => { const f = document.documentElement.classList.contains('fold'); foldBtn.setAttribute('aria-pressed', f); foldBtn.setAttribute('aria-label', f ? 'Show the side panel' : 'Hide the side panel'); };
+  foldBtn.addEventListener('click', () => {
+    const f = document.documentElement.classList.toggle('fold');
+    try { localStorage.setItem('rail', f ? 'fold' : 'open'); } catch (e) {}
+    syncFold(); setTimeout(() => dispatchEvent(new Event('resize')), calm ? 0 : 420);
+  });
+  syncFold();
+
   const themeBtn = $('#theme');
   const syncTheme = () => { const light = document.documentElement.dataset.theme === 'light'; themeBtn.textContent = light ? 'Dark' : 'Light'; themeBtn.setAttribute('aria-label', light ? 'Switch to the dark version' : 'Switch to the light version'); };
   themeBtn.addEventListener('click', () => {

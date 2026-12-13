@@ -566,11 +566,33 @@ html.fold .rail-id .mark { width: 38px; }
   .hello h1.lede { font-size: clamp(26px, 7vw, 32px); }
   .hello { align-items: start; }
 }
-/* v13b: headline on the left, the two paragraphs beside it */
+/* v13c: the headline on top, the two paragraphs below it, set in from the left like the second door */
+.hello-text { max-width: none; }
+.hello h1.lede { max-width: 19em; }
+.hello-text p { max-width: 38em; }
 @media (min-width: 1101px) {
-  .hello-text { max-width: none; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); column-gap: clamp(36px, 5vw, 96px); row-gap: 18px; align-items: start; }
-  .hello h1.lede { grid-column: 1; grid-row: 1 / span 2; max-width: 14em; }
-  .hello-text p { grid-column: 2; max-width: 34em; }
-  .hello-text p:first-of-type { padding-top: .5em; }
+  .hello-text p { margin-left: 25%; }
+  .hello-text p:first-of-type { margin-top: 18px; padding-top: 22px; border-top: 1px solid var(--line); position: relative; }
+  .hello-text p:first-of-type::before { content: ""; position: absolute; top: -6px; left: 0; width: 10px; height: 12px; background: var(--signal); clip-path: var(--rh); }
+}
+/* her name: Fraunces italic, and the i carries the same amber dot as the ف in لطيفة */
+.me { font-style: italic; font-weight: 480; font-feature-settings: "liga" 0, "clig" 0; white-space: nowrap; }
+.ii { position: relative; display: inline-block; }
+.ii i { position: absolute; left: 50%; top: .16em; width: .17em; height: .21em; transform: translateX(-20%); background: var(--signal); clip-path: var(--rh); }
+/* the four doors: two by two when the column is narrow, the diamond sits on the first line */
+.hello { container-type: inline-size; }
+.door-name { align-items: flex-start; }
+.door-name::before { margin-top: .42em; flex: none; }
+@container (max-width: 1040px) {
+  .doors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doors li:nth-child(odd) a { padding-left: 0; border-left: 0; }
+  .doors li:nth-child(even) a { padding-left: 24px; border-left: 1px solid var(--line); }
+  .doors li:nth-child(n+3) a { border-top: 1px solid var(--line); }
+  .doors a { padding-bottom: 18px; }
+}
+@media (max-width: 900px) {
+  .doors { grid-template-columns: 1fr; }
+  .doors li a, .doors li:nth-child(even) a { padding: 16px 0; border-left: 0; }
+  .doors li:nth-child(n+2) a { border-top: 1px solid var(--line); }
 }
 .fold-btn { top: 84px; }

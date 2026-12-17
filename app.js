@@ -75,7 +75,7 @@
   const DESKS = [12, 31, 50, 69, 88], DESK_Y = 60;
   DEF.ed = (() => {
     const N = 40, r = rng(5);
-    const names = ['Registration', 'Nurse triage', 'Medical triage', 'Consultant', 'Ward or home'];
+    const names = ['Registration', 'Nurse triage', 'Medical triage', 'Consultant', 'Discharge'];
     const desk = i => { const d = Math.floor(i / 4), q = i % 4; return { x: DESKS[d] + (q % 2 - .5) * 4.4, y: DESK_Y + (Math.floor(q / 2) - .5) * 6, s: 3.4, c: 'd', o: 1 }; };
     const S = [];
     const deskLabels = names.map((t, d) => ({ t, x: DESKS[d], y: DESK_Y + 8, w: 17, cls: 'c wrap' }));
@@ -88,15 +88,16 @@
     const stackCount = [0, 0, 0, 0, 0];
     const queued = q.map(([d, c]) => { const n = stackCount[d]++; return { x: DESKS[d] + (n % 2 - .5) * 4.4, y: DESK_Y - 16 - Math.floor(n / 2) * 6, c: c > .82 ? 's' : c > .6 ? 'v' : 'l' }; });
     S.push({ cells: i => i < 20 ? desk(i) : i === 20 ? H({ x: DESKS[4], y: DESK_Y - 13, s: 3 }) : { ...queued[i - 21], s: 3.4, o: 1 },
-      labels: [...deskLabels, ...[['l', 'on time', 5], ['v', 'near the target', 27], ['s', 'past it', 55]].map(([c, t, x]) => ({ html: `<span class="key-row"><i style="background:${COL[c]}"></i>${t}</span>`, x, y: 8, cls: '' }))] });
+      labels: [...deskLabels, { html: `<span class="keys">${[['l', 'on time'], ['v', 'near the target'], ['s', 'past it']].map(([c, t]) => `<span class="key-row"><i style="background:${COL[c]}"></i>${t}</span>`).join('')}</span>`, x: 5, y: 8, cls: '' }] });
     // 2 several hands: five layers
     const who = ['My supervisor', 'Me', 'IT team', 'Me', 'Me'];
     const what = ['prototype', 'desktop app', 'service, web pilot', 'updated workflow', 'tested, installed'];
     const mine = [1, 3, 4];
-    const layers = (fade) => i => { const row = Math.floor(i / 8), k = i % 8; const me = mine.includes(row); return { x: 40 + k * 4.6, y: 16 + row * 16, s: 3.4, c: me ? (k === 0 ? 's' : 'l') : 'm', o: (fade && row === 1) ? .12 : me ? 1 : .45 }; };
-    const layerLabels = (fade) => [...what.map((t, row) => ({ t, x: 34, y: 13.5 + row * 16, cls: 'r' + (mine.includes(row) ? ' key' : '') })), ...who.map((t, row) => ({ t, x: 77, y: 13.5 + row * 16, cls: mine.includes(row) ? 'sig' : '' })),
-      ...(fade ? [{ t: 'replaced when the architecture changed', x: 59, y: 21.5, cls: 'c' }] : [])];
-    S.push({ cells: layers(false), labels: layerLabels(false) });
+    const layers = (fade) => i => { const row = Math.floor(i / 8), k = i % 8; const me = mine.includes(row); if (k > 5) return H({ x: 40, y: 16 + row * 16, s: 1 }); return { x: 40, dx: 1.5 + k * 5.6, y: 16 + row * 16, s: 3.4, c: me ? (k === 0 ? 's' : 'l') : 'm', o: (fade && row === 1) ? .12 : me ? 1 : .45 }; };
+    const layerLabels = (fade) => [...what.map((t, row) => ({ t, x: 34, y: 13.5 + row * 16, cls: 'r' + (mine.includes(row) ? ' key' : '') })), ...who.map((t, row) => ({ t, x: 40, dx: 36.5, y: 13.5 + row * 16, cls: mine.includes(row) ? 'sig' : '' })),
+      ...(fade ? [{ t: 'replaced when the architecture changed', x: 40, dx: 15.5, y: 21.5, cls: 'c' }] : [])];
+    // a line down the left edge, so the rows read in order, top to bottom
+    S.push({ cells: layers(false), labels: layerLabels(false), wires: [{ d: [[37, 12], [37, 84]], cls: 'dash' }] });
     // 3 screen
     S.push({ cells: i => ({ x: 50, y: 52, s: 2, c: 'l', o: 0 }), shot: true });
     return { N, S };
@@ -122,8 +123,8 @@
     const G = [[28, 30], [72, 30], [28, 72], [72, 72]];
     S.push({ cells: i => { const g = Math.floor(i / 30), k = i % 30; if (g > 3) return H({ x: 50, y: 50, s: 1 });
         const [cx, cy] = G[g], ang = -Math.PI / 2 + k / 30 * Math.PI * 2, lit = k < Math.round(res[g][0] / 100 * 30);
-        return { x: cx + Math.cos(ang) * 13.5, y: cy + Math.sin(ang) * 15.5, s: 2.2, c: lit ? (g === 3 ? 's' : 'l') : 'd', o: 1 }; },
-      labels: res.flatMap(([v, t], g) => [{ t: v + '%', x: G[g][0], y: G[g][1], cls: 'ring' }, { t, x: G[g][0], y: G[g][1] + 20, cls: 'c' }]) });
+        return { x: cx, y: cy, dx: Math.cos(ang) * 14, dy: Math.sin(ang) * 14, s: 2.2, c: lit ? (g === 3 ? 's' : 'l') : 'd', o: 1 }; },
+      labels: res.flatMap(([v, t], g) => [{ t: v + '%', x: G[g][0], y: G[g][1], cls: 'ring' }, { t, x: G[g][0], y: G[g][1], dy: 18, cls: 'c' }]) });
     // 3 the photo of the assembled helmet: the dots step aside
     S.push({ cells: () => H({ x: 50, y: 50, s: 1 }), labels: [] });
     return { N, S };
@@ -163,13 +164,13 @@
     const cells = Array.from({ length: def.N }, (_, k) => { const i = document.createElement('i'); i.style.transitionDelay = (k % 12) * 14 + 'ms'; cellsEl.appendChild(i); return i; });
     const last = cells.map(() => ({ x: 50, y: 50, s: 2, c: 'l', o: 0 }));
     const st = { name, stage, def, cells, last, cur: -1, W: 0, H: 0 };
-    const measure = () => { st.W = stage.clientWidth; st.H = stage.clientHeight; st.U = Math.min(st.W, st.H) / 100; };
+    const measure = () => { st.W = stage.clientWidth; st.H = stage.clientHeight; st.U = Math.min(st.W, st.H) / 100; stage.style.setProperty('--u', st.U + 'px'); };
     measure();
     st.place = (k, p) => {
-      const L = last[k] = { ...last[k], ...p }; const sz = L.s * st.U * 1.4, hz = sz * 1.16;
+      const L = last[k] = { ...last[k], dx: 0, dy: 0, ...p }; const sz = L.s * st.U * 1.4, hz = sz * 1.16;
       const el = cells[k];
       el.style.width = sz + 'px'; el.style.height = hz + 'px';
-      el.style.transform = `translate(${L.x / 100 * st.W - sz / 2}px, ${L.y / 100 * st.H - hz / 2}px)`;
+      el.style.transform = `translate(${L.x / 100 * st.W + (L.dx || 0) * st.U - sz / 2}px, ${L.y / 100 * st.H + (L.dy || 0) * st.U - hz / 2}px)`;
       el.style.opacity = L.o; el.style.backgroundColor = COL[L.c] || COL.l;
     };
     st.show = n => {
@@ -180,7 +181,7 @@
       labelsEl.innerHTML = '';
       (S.labels || []).forEach(l => {
         const d = document.createElement('div'); d.className = 'lbl ' + (l.cls || ''); if (l.html) d.innerHTML = l.html; else d.textContent = l.t; if (l.id) d.id = l.id;
-        d.style.left = l.x + '%'; d.style.top = l.y + '%';
+        d.style.left = `calc(${l.x}% + ${(l.dx || 0) * st.U}px)`; d.style.top = `calc(${l.y}% + ${(l.dy || 0) * st.U}px)`;
         if (l.w) { d.style.width = l.w + '%'; if (l.h) d.style.height = l.h + '%'; }
         if (l.tag) { const s = document.createElement('span'); s.textContent = l.tag; d.appendChild(s); }
         labelsEl.appendChild(d);
@@ -304,6 +305,18 @@
     const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('live', e.isIntersecting)), { threshold: 0.2 });
     covers.forEach(c => io.observe(c));
   } else covers.forEach(c => c.classList.add('live'));
+  // the NajmTech drone takes one flight the first time it is seen, then lands; hovering the card sends it up again
+  const najm = $('.cover-najm');
+  if (najm) {
+    let flying = false;
+    const fly = () => { if (flying) return; flying = true; najm.classList.remove('fly'); void najm.offsetWidth; najm.classList.add('fly'); };
+    najm.addEventListener('animationend', e => { if (e.animationName === 'nj-flight') flying = false; });
+    if ('IntersectionObserver' in window) {
+      const once = new IntersectionObserver(es => { if (es[0].isIntersecting) { fly(); once.disconnect(); } }, { threshold: 0.6 });
+      once.observe(najm);
+    }
+    (najm.closest('a, li') || najm).addEventListener('pointerenter', fly);
+  }
 
   // ---------- the side panel folds away, and comes back ----------
   const foldBtn = $('#fold');

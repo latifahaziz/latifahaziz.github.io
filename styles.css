@@ -757,3 +757,49 @@ html.fold .rail-id .mark { width: 38px; }
 .mt-arrow { stroke-dasharray: 60; animation: mt-arr 3.2s ease-in-out 1.2s infinite both; }
 @keyframes mt-draw { 0% { stroke-dashoffset: 140; } 35%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
 @keyframes mt-arr { 0%, 28% { stroke-dashoffset: 60; } 42%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+
+/* NajmTech v2: the star drone hovers, its rotors spin, its core light pulses */
+.nj-rotor { transform-box: fill-box; transform-origin: center; animation: nj-spin .45s linear infinite; animation-delay: calc(var(--i) * -.11s); }
+@keyframes nj-spin { to { transform: rotate(360deg); } }
+.nj-drone { animation: nj-hover 3.4s ease-in-out infinite; }
+.nj-shadow { transform-box: fill-box; transform-origin: center; animation: nj-shade 3.4s ease-in-out infinite; }
+@keyframes nj-shade { 0%, 100% { transform: scaleX(1); opacity: .9; } 50% { transform: scaleX(.86); opacity: .6; } }
+.nj-core { transform-box: fill-box; transform-origin: center; animation: nj-core 1.7s ease-in-out infinite; }
+@keyframes nj-core { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.8); } }
+
+/* v15: labels that scale with the diagram, not the window */
+.lbl.ring { font-size: clamp(15px, calc(var(--u, 5px) * 5.4), 30px); }
+.lbl .keys { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+
+/* NajmTech v3: one flight, then it lands and the rotors wind down. At rest it is the still logo. */
+.nj-drone { animation: none; }
+.nj-rotor { animation: none; }
+.nj-shadow { animation: none; }
+.nj-fly, .nj-rotor, .nj-shadow { transform-box: fill-box; transform-origin: center; }
+.cover-najm.fly .nj-fly { animation: nj-flight 12s both; }
+.cover-najm.fly .nj-rotor { animation: nj-spin-cw 12s both; }
+.cover-najm.fly .nj-rotor:nth-of-type(2n) { animation-name: nj-spin-ccw; }
+.cover-najm.fly .nj-shadow { animation: nj-shadow 12s both; }
+@keyframes nj-flight {
+  0% { transform: translate(0, 0); animation-timing-function: ease-in-out; }
+  8% { transform: translate(0, -16px); animation-timing-function: ease-in-out; }
+  16% { transform: translate(0, 0); animation-timing-function: ease-in-out; }
+  24% { transform: translate(0, -16px); animation-timing-function: ease-in-out; }
+  31% { transform: translate(0, 0); animation-timing-function: ease-in-out; }
+  36% { transform: translate(-30px, 18px) rotate(-7deg); animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+  52% { transform: translate(950px, -620px) rotate(16deg) scale(.55); }
+  52.01%, 56% { transform: translate(-1050px, -120px) rotate(12deg) scale(.7); animation-timing-function: cubic-bezier(.2, .6, .35, 1); }
+  71% { transform: translate(36px, -18px) rotate(-6deg) scale(1); animation-timing-function: ease-in-out; }
+  78% { transform: translate(0, -12px) rotate(0); animation-timing-function: ease-in-out; }
+  86% { transform: translate(0, 0); animation-timing-function: ease-in-out; }
+  92% { transform: translate(0, -6px); animation-timing-function: ease-in-out; }
+  100% { transform: translate(0, 0); }
+}
+@keyframes nj-spin-cw { 0% { transform: rotate(0); animation-timing-function: linear; } 84% { transform: rotate(9000deg); animation-timing-function: cubic-bezier(.25, .6, .45, 1); } 100% { transform: rotate(9720deg); } }
+@keyframes nj-spin-ccw { 0% { transform: rotate(0); animation-timing-function: linear; } 84% { transform: rotate(-9000deg); animation-timing-function: cubic-bezier(.25, .6, .45, 1); } 100% { transform: rotate(-9720deg); } }
+@keyframes nj-shadow {
+  0%, 31% { transform: scaleX(1); opacity: .9; }
+  8%, 24% { transform: scaleX(.88); opacity: .65; }
+  46%, 60% { transform: scaleX(.2); opacity: 0; }
+  72%, 100% { transform: scaleX(1); opacity: .9; }
+}

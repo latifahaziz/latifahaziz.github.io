@@ -298,6 +298,13 @@
   viewer.addEventListener('close', () => lenis?.start());
 
   // ---------- light and dark ----------
+  // ---------- the project covers play only while they are on screen ----------
+  const covers = [...document.querySelectorAll('.cover')];
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('live', e.isIntersecting)), { threshold: 0.2 });
+    covers.forEach(c => io.observe(c));
+  } else covers.forEach(c => c.classList.add('live'));
+
   // ---------- the side panel folds away, and comes back ----------
   const foldBtn = $('#fold');
   const syncFold = () => { const f = document.documentElement.classList.contains('fold'); foldBtn.setAttribute('aria-pressed', f); foldBtn.setAttribute('aria-label', f ? 'Show the side panel' : 'Hide the side panel'); };

@@ -803,3 +803,17 @@ html.fold .rail-id .mark { width: 38px; }
   46%, 60% { transform: scaleX(.2); opacity: 0; }
   72%, 100% { transform: scaleX(1); opacity: .9; }
 }
+
+/* two ways to read the portfolio */
+.hello .views { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin-top: 26px; font-size: 14px; }
+.hello .views .views-q { color: var(--dim); margin-right: 12px; font-weight: 600; }
+.hello .views a { text-decoration: none; font-weight: 600; padding: 7px 13px; border: 1px solid var(--line); color: var(--mist); }
+.hello .views a + a { border-left: 0; }
+.hello .views a[aria-current="page"] { color: var(--lilac); background: var(--plum2); }
+.hello .views a:hover { color: var(--lilac); }
+.chapters .to-journey { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.chapters .to-journey a { color: var(--signal); }
+
+/* the project marks float free of their squares, in the identity's own colours */
+.cover.bare { background: radial-gradient(closest-side, color-mix(in srgb, var(--violet) 12%, transparent), transparent); outline: 0; color: var(--lilac); }
+.doors .cover.bare, .also .cover.bare { margin-bottom: 4px; }

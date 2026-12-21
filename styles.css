@@ -579,6 +579,8 @@ html.fold .rail-id .mark { width: 38px; }
 .me { font-style: italic; font-weight: 480; font-feature-settings: "liga" 0, "clig" 0; white-space: nowrap; }
 .ii { position: relative; display: inline-block; }
 .ii i { position: absolute; left: 50%; top: .16em; width: .17em; height: .21em; transform: translateX(-20%); background: var(--signal); clip-path: var(--rh); }
+/* the rail's tighter line-height pulled the dot onto the stem: lift it to sit like the journey's */
+.rail-name .ii i { top: -.05em; width: .2em; height: .25em; transform: translateX(-30%); }
 /* the four doors: two by two when the column is narrow, the diamond sits on the first line */
 .hello { container-type: inline-size; }
 .door-name { align-items: flex-start; }

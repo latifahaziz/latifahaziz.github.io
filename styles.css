@@ -688,6 +688,9 @@ html.fold .rail-id .mark { width: 38px; }
 .award-tiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
 .award-tiles li { border: 1px solid var(--line); padding: 14px 16px 15px; display: grid; gap: 4px; align-content: start; }
 .award-tiles b { font-family: var(--serif); font-weight: 560; font-size: 28px; line-height: 1.05; color: var(--signal); }
+.moanis-link { margin-top: 14px; }
+.moanis-link a { text-decoration: underline; text-decoration-color: var(--violet); text-underline-offset: 5px; }
+.moanis-link a:hover { color: var(--signal); }
 .award-tiles span { font-size: 14px; color: var(--mist); line-height: 1.4; }
 
 /* what I work with */

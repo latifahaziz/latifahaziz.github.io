@@ -61,16 +61,28 @@ button { font: inherit; color: inherit; }
 .open .span { margin-top: 26px; display: inline-flex; gap: 14px; align-items: center; font-family: var(--serif); font-size: 20px; color: var(--mist); }
 .open .span i { width: 90px; height: 1px; background: linear-gradient(90deg, var(--line), var(--signal)); }
 .open .cue { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); font-size: 13px; color: var(--dim); letter-spacing: .02em; }
-.falling { display: block; left: 0; top: 0; position: fixed; z-index: 15; width: 16px; height: 20px; background: var(--signal); clip-path: var(--rh); pointer-events: none; opacity: 0; filter: drop-shadow(0 0 10px var(--signal)); }
 
 /* the journey */
 .journey { position: relative; isolation: isolate; max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 8vh; display: grid; grid-template-columns: 190px 90px minmax(0, 1fr); }
-.thread { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 0; }
+/* the thread is drawn once in a narrow strip. A sticky cover hides the part not reached yet and carries the diamond,
+   so the browser itself keeps both at the reading line, however fast the scroll */
+.thread { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 0; overflow: hidden; overflow: clip; isolation: isolate; }
+.thread svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.thread .line { position: sticky; top: 60vh; top: 60svh; height: 0; z-index: 1; }
+.thread .line::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 200vh; background: var(--night); }
+/* the dotted path is always there. Blending keeps whichever is stronger, so it disappears behind the drawn thread without any script */
+.thread .dots { z-index: 2; mix-blend-mode: lighten; }
+[data-theme="light"] .thread .dots { mix-blend-mode: darken; }
 .thread path { fill: none; stroke-linecap: round; }
 .thread .ghost { stroke: var(--ghost); stroke-width: 1.5; stroke-dasharray: 1 8; }
 .thread .a { stroke: var(--violet); stroke-width: 2.5; }
 .thread .b { stroke: var(--strand); stroke-width: 2; }
-.thread .head { fill: var(--signal); filter: drop-shadow(0 0 8px var(--signal)); }
+/* one diamond for the whole page: it leaves the name, lands on the thread and stays at the reading line */
+.track { position: absolute; top: 0; left: 0; width: 0; pointer-events: none; z-index: 2; }
+.pen { position: sticky; top: 60vh; top: 60svh; display: block; width: 0; height: 0; }
+.pen i { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; will-change: transform; opacity: 0; }
+.pen i::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, color-mix(in srgb, var(--signal) 50%, transparent), transparent 46%); opacity: var(--glow, 0); }
+.pen i::after { content: ""; position: absolute; inset: 0; background: var(--signal); clip-path: var(--shape, polygon(50% 21px, 37px 50%, 50% 39px, 23px 50%)); }
 
 .year { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; position: relative; }
 .year > .label { grid-column: 1; position: sticky; top: 72px; align-self: start; padding-top: 26px; height: max-content; z-index: 2; }
@@ -112,12 +124,6 @@ button { font: inherit; color: inherit; }
 .cover.bare svg { width: 100%; height: 100%; overflow: visible; }
 .cover.bare { opacity: .25; transition: opacity .8s; }
 .beat.lit .cover.bare { opacity: 1; }
-
-/* award moment: a small burst of rhombi from the node */
-.burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
-.burst i { position: absolute; width: 7px; height: 9px; margin: -4.5px 0 0 -3.5px; background: var(--signal); clip-path: var(--rh); opacity: 0; }
-.beat.pop .burst i { animation: burst .9s cubic-bezier(.2, .7, .2, 1) forwards; }
-@keyframes burst { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(.4); } }
 
 /* now */
 .beat.now .node { width: 30px; height: 38px; }
@@ -170,6 +176,8 @@ button { font: inherit; color: inherit; }
   .emblem { justify-self: start; width: auto; }
   .emblem svg { width: 72px; }
   .emblem.rank b { font-size: 34px; }
+  .card.beside { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .card.beside .emblem svg { width: 68px; }
       .bar .what { display: none; }
 }
 @media (max-width: 600px) {
@@ -183,7 +191,7 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .card, .node, .cover img { transition: none; }
   .beat.now.lit .node { animation: none; }
-  .beat.pop .burst i { animation: none; }
+  .thread .line, .track { display: none; }
 }
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a13ec1c2-bc68-4259-80f6-d5b58a8b8b64"></script>
@@ -208,10 +216,10 @@ button { font: inherit; color: inherit; }
   </div>
   <span class="cue">Scroll, and the pen dot leads the way</span>
 </header>
-<span class="falling" id="falling" aria-hidden="true"></span>
 
 <main class="journey" id="journey">
-  <svg class="thread" aria-hidden="true"><path class="ghost"/><path class="b"/><path class="a"/><polygon class="head" points="0,-9 7,0 0,9 -7,0"/></svg>
+  <div class="thread" aria-hidden="true"><svg><path class="b"/><path class="a"/></svg><div class="line"></div><svg class="dots"><path class="ghost"/></svg></div>
+  <div class="track" aria-hidden="true"><b class="pen"><i></i></b></div>
 
   <section class="year" data-y="2022">
     <div class="label"><span class="num">2022</span><span class="cap">The foundations</span></div>
@@ -228,16 +236,16 @@ button { font: inherit; color: inherit; }
 
 <g transform="translate(800 452) scale(.74) translate(-1203 -663)"><g class="mo-f" style="--i:0"><path class="mo-s" style="--i:0;--dx:140px;--dy:-90px;--r:18deg" d="M1369.0 712.9 C1324.2 710.1 1283.4 686.0 1257.6 647.1 C1245.8 629.2 1238.6 610.2 1235.4 588.8 C1233.2 573.9 1233.9 549.7 1236.8 535.8 C1249.9 474.8 1301.7 427.9 1363.5 421.0 C1368.5 420.5 1374.2 420.0 1376.2 420.0 L1380.0 420.0 L1380.1 454.8 L1380.2 489.5 L1382.0 481.0 C1385.2 465.9 1390.1 455.9 1399.8 444.7 C1408.6 434.4 1422.1 425.9 1435.1 422.4 C1443.1 420.2 1464.0 419.9 1472.0 421.9 C1478.6 423.5 1489.9 428.6 1495.8 432.7 C1509.9 442.4 1522.0 459.6 1526.1 476.0 C1528.1 484.0 1527.8 504.8 1525.6 513.0 C1519.3 536.4 1500.9 555.4 1476.5 563.7 C1469.3 566.2 1467.2 566.5 1454.5 566.5 C1442.5 566.5 1439.5 566.2 1433.6 564.2 C1404.7 554.5 1386.1 532.7 1381.4 503.0 C1380.8 499.6 1380.3 538.9 1380.0 605.5 L1379.5 713.5 L1369.0 712.9 Z M1372.2 369.0 C1359.8 366.4 1347.1 354.6 1343.5 342.2 C1342.9 340.1 1343.1 340.0 1345.7 340.7 C1350.9 342.2 1362.2 341.3 1368.2 339.1 C1373.6 337.0 1383.9 329.1 1381.2 329.0 C1379.3 329.0 1370.9 320.9 1369.8 318.0 C1369.3 316.6 1368.9 313.2 1368.9 310.3 C1368.9 299.8 1375.7 292.2 1386.9 290.4 C1397.0 288.8 1411.9 299.0 1418.2 311.8 C1421.3 318.1 1421.5 319.1 1421.5 329.5 C1421.5 339.4 1421.2 341.1 1418.8 346.3 C1415.2 354.0 1407.4 362.0 1399.7 365.9 C1394.5 368.5 1392.0 369.1 1385.0 369.5 C1380.3 369.7 1374.6 369.5 1372.2 369.0 Z" fill="#94BC8E"/></g><g class="mo-f" style="--i:1"><path class="mo-s" style="--i:1;--dx:-150px;--dy:-110px;--r:-22deg" d="M1006.0 713.4 C1004.6 713.2 1000.1 712.5 996.0 711.9 C977.2 709.1 957.4 701.4 940.3 690.3 C915.5 674.2 895.8 650.3 885.1 623.5 C881.2 613.6 878.4 604.3 879.1 603.5 C879.3 603.3 884.0 604.3 889.5 605.7 C901.8 608.7 923.1 609.8 936.3 608.1 C963.7 604.4 990.0 592.9 1011.1 575.4 C1016.0 571.3 1020.0 567.6 1019.9 567.2 C1019.9 566.8 1015.7 564.5 1010.7 562.1 C1003.0 558.4 1000.1 556.2 993.0 549.1 C983.5 539.6 978.0 530.4 973.8 517.0 C970.8 507.1 970.5 487.8 973.4 478.5 C978.3 462.4 987.6 448.5 999.8 439.3 C1007.4 433.4 1020.7 426.9 1029.0 425.0 C1036.1 423.3 1052.8 423.3 1060.5 424.9 C1068.5 426.6 1085.4 434.1 1096.5 440.9 C1131.1 462.0 1155.9 497.1 1164.2 536.6 C1167.5 552.5 1167.5 580.7 1164.2 596.5 C1157.4 628.1 1140.7 656.6 1116.8 677.4 C1089.1 701.3 1060.2 712.5 1023.5 713.5 C1015.3 713.7 1007.4 713.7 1006.0 713.4 Z M980.0 417.0 C965.9 415.2 950.7 407.0 941.0 396.2 C932.1 386.2 925.1 368.8 925.0 356.8 L925.0 353.0 L957.5 353.0 L990.0 353.0 L990.0 349.7 C990.0 339.6 994.4 327.2 1001.8 316.2 C1016.4 294.8 1045.3 284.3 1071.4 291.0 C1098.0 297.8 1116.3 319.5 1119.3 347.8 L1119.9 353.0 L1087.6 353.0 L1055.3 353.0 L1054.6 359.2 C1051.2 389.3 1028.5 412.7 998.5 417.0 C990.8 418.1 988.1 418.1 980.0 417.0 Z" fill="#EFC284"/></g><g class="mo-f" style="--i:2"><path class="mo-s" style="--i:2;--dx:150px;--dy:110px;--r:-16deg" d="M1359.0 1037.0 C1307.5 1032.9 1261.2 1000.7 1238.5 953.5 C1228.8 933.3 1224.7 914.3 1224.7 890.0 C1224.6 870.7 1226.4 858.8 1231.6 843.1 C1235.4 831.7 1242.4 816.0 1243.7 816.0 C1244.1 816.1 1247.0 819.8 1250.0 824.3 C1257.7 835.8 1277.2 855.2 1288.9 862.9 C1306.5 874.5 1324.4 882.0 1344.3 886.1 C1357.3 888.7 1384.2 888.9 1397.0 886.5 C1425.0 881.1 1450.7 868.0 1472.2 848.2 C1478.4 842.4 1491.7 826.5 1495.9 819.7 C1497.1 817.7 1498.5 816.0 1498.9 816.0 C1499.9 816.0 1505.9 828.9 1510.4 840.6 C1516.6 856.7 1518.4 867.7 1518.4 890.0 C1518.4 906.3 1518.0 911.2 1516.2 919.7 C1502.1 984.8 1449.2 1031.5 1383.5 1037.0 C1376.9 1037.5 1370.8 1037.9 1370.0 1037.8 C1369.2 1037.8 1364.2 1037.4 1359.0 1037.0 Z M1365.9 848.0 C1354.8 846.1 1344.1 838.2 1339.9 828.7 C1338.0 824.5 1337.5 821.8 1337.5 814.5 C1337.5 806.7 1337.9 804.8 1340.3 799.8 C1343.9 792.4 1352.3 784.8 1359.2 782.4 C1362.5 781.3 1367.3 780.6 1372.0 780.6 C1388.2 780.7 1400.6 790.8 1404.6 807.2 C1406.0 812.8 1406.1 814.9 1405.1 819.7 C1403.0 830.5 1398.5 837.4 1390.6 842.5 C1382.4 847.6 1374.3 849.5 1365.9 848.0 Z" fill="#D8BED7"/></g><g class="mo-f" style="--i:3"><path class="mo-s" style="--i:3;--dx:-140px;--dy:120px;--r:20deg" d="M1020.0 1037.3 C995.9 1034.9 967.6 1023.7 947.5 1008.7 C923.1 990.5 905.2 965.9 895.1 936.8 C888.5 917.7 887.6 911.3 887.6 888.0 C887.6 867.5 887.8 865.8 892.1 849.6 L893.1 845.8 L896.8 852.0 C913.6 880.4 949.1 895.0 980.5 886.4 C988.5 884.3 1001.8 877.6 1008.5 872.3 C1020.4 862.9 1031.9 844.9 1035.4 830.4 C1036.6 824.9 1036.8 824.7 1037.4 827.5 C1039.3 835.8 1040.5 839.2 1044.5 847.5 C1052.3 863.6 1063.0 874.1 1079.5 882.0 C1085.3 884.8 1092.3 887.3 1096.3 888.0 C1106.3 889.8 1122.3 889.6 1130.0 887.6 C1139.2 885.2 1151.9 878.6 1159.6 872.3 C1165.9 867.1 1177.2 853.2 1178.5 849.0 C1180.1 844.1 1181.9 848.5 1184.6 864.0 C1186.8 876.5 1186.8 900.2 1184.6 913.5 C1180.9 935.9 1168.9 963.2 1155.3 980.0 C1148.8 988.0 1138.5 998.5 1130.8 1004.9 C1112.1 1020.7 1080.7 1034.2 1056.7 1036.9 C1047.7 1037.9 1028.1 1038.1 1020.0 1037.3 Z" fill="#90BBB8"/></g></g>
 </svg></span></div></li>
-      <li class="beat award"><span class="node"><span class="burst"></span></span><div class="card"><div><div class="kick"><span class="type">Award</span><span>September 2024</span></div><h3>1st place, AI/XR track, Spark Tomorrow Hackathon</h3><p>Moanis's first win, chosen from the top nine ideas in the track nationally.</p><p class="by">Organised by stc, King Saud University and Ericsson</p></div><span class="emblem rank" aria-hidden="true"><i></i><b>1st</b><small>place</small></span></div></li>
+      <li class="beat award"><span class="node"></span><div class="card"><div><div class="kick"><span class="type">Award</span><span>September 2024</span></div><h3>1st place, AI/XR track, Spark Tomorrow Hackathon</h3><p>Moanis's first win, chosen from the top nine ideas in the track nationally.</p><p class="by">Organised by stc, King Saud University and Ericsson</p></div><span class="emblem rank" aria-hidden="true"><i></i><b>1st</b><small>place</small></span></div></li>
     </ol>
   </section>
 
   <section class="year" data-y="2025">
     <div class="label"><span class="num">2025</span><span class="cap">Moanis meets the world</span></div>
     <ol>
-      <li class="beat award"><span class="node"><span class="burst"></span></span><div class="card"><div><div class="kick"><span class="type">Award</span><span>February 2025</span></div><h3>Top 10, AthkaU AI Olympiad</h3><p>Out of more than 80 university teams from across the Kingdom.</p><p class="by">Organised by SDAIA and Microsoft</p></div><span class="emblem rank" aria-hidden="true"><i></i><b>Top 10</b><small>of 80+ teams</small></span></div></li>
-      <li class="beat award big"><span class="node"><span class="burst"></span></span><div class="card"><div><div class="kick"><span class="type">Award</span><span>May 2025 · Kuala Lumpur</span></div><h3>Gold medal, ITEX Malaysia</h3><p>Moanis won gold at the International Invention, Innovation and Technology Exhibition, representing King Faisal University.</p><ul class="facts"><li class="gold">Gold medal</li><li>International</li></ul><p class="by">ITEX · Kuala Lumpur, Malaysia</p></div><span class="emblem" aria-hidden="true"><svg viewBox="0 0 120 150" class="medal"><path d="M38 4 L60 52 L82 4 Z" fill="var(--violet)" opacity=".85"/><path d="M48 4 L60 34 L72 4 Z" fill="var(--violet-l)" opacity=".6"/><circle cx="60" cy="92" r="44" fill="url(#gold)"/><circle cx="60" cy="92" r="34" fill="none" stroke="#FFE3A3" stroke-width="2" opacity=".7"/><polygon points="60,70 74,92 60,114 46,92" fill="#FFF4D6"/><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD27A"/><stop offset=".55" stop-color="#F2A93B"/><stop offset="1" stop-color="#C77D14"/></linearGradient></defs></svg></span></div></li>
-      <li class="beat award"><span class="node"><span class="burst"></span></span><div class="card"><div><div class="kick"><span class="type">Award</span><span>August 2025</span></div><h3>2nd of 120+ projects, Monsha'at's University Entrepreneurship Bootcamp</h3><p>Five days of training on taking an idea towards market.</p><p class="by">Organised by Monsha'at with King Faisal University</p></div><span class="emblem rank" aria-hidden="true"><i></i><b>2nd</b><small>of 120+</small></span></div></li>
+      <li class="beat award"><span class="node"></span><div class="card"><div><div class="kick"><span class="type">Award</span><span>February 2025</span></div><h3>Top 10, AthkaU AI Olympiad</h3><p>Out of more than 80 university teams from across the Kingdom.</p><p class="by">Organised by SDAIA and Microsoft</p></div><span class="emblem rank" aria-hidden="true"><i></i><b>Top 10</b><small>of 80+ teams</small></span></div></li>
+      <li class="beat award big"><span class="node"></span><div class="card"><div><div class="kick"><span class="type">Award</span><span>May 2025 · Kuala Lumpur</span></div><h3>Gold medal, ITEX Malaysia</h3><p>Moanis won gold at the International Invention, Innovation and Technology Exhibition, representing King Faisal University.</p><ul class="facts"><li class="gold">Gold medal</li><li>International</li></ul><p class="by">ITEX · Kuala Lumpur, Malaysia</p></div><span class="emblem" aria-hidden="true"><svg viewBox="0 0 120 150" class="medal"><path d="M38 4 L60 52 L82 4 Z" fill="var(--violet)" opacity=".85"/><path d="M48 4 L60 34 L72 4 Z" fill="var(--violet-l)" opacity=".6"/><circle cx="60" cy="92" r="44" fill="url(#gold)"/><circle cx="60" cy="92" r="34" fill="none" stroke="#FFE3A3" stroke-width="2" opacity=".7"/><polygon points="60,70 74,92 60,114 46,92" fill="#FFF4D6"/><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD27A"/><stop offset=".55" stop-color="#F2A93B"/><stop offset="1" stop-color="#C77D14"/></linearGradient></defs></svg></span></div></li>
+      <li class="beat award"><span class="node"></span><div class="card"><div><div class="kick"><span class="type">Award</span><span>August 2025</span></div><h3>2nd of 120+ projects, Monsha'at's University Entrepreneurship Bootcamp</h3><p>Five days of training on taking an idea towards market.</p><p class="by">Organised by Monsha'at with King Faisal University</p></div><span class="emblem rank" aria-hidden="true"><i></i><b>2nd</b><small>of 120+</small></span></div></li>
       <li class="beat"><span class="node"></span><div class="card"><div><div class="kick"><span class="type">Course project</span><span>September to December 2025</span></div><h3>Mentora: who seeks mental-health treatment, and why</h3><p>A data science project on a 1,259-response survey of tech employees. I co-led the analysis and built the visualisations; the final model reached 84% accuracy.</p><a class="more" href="index.html#approach">See Mentora</a></div><span class="cover cover-mentora bare" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs><linearGradient id="mtBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E3EFEB"/><stop offset="1" stop-color="#D3D4EE"/></linearGradient>
 <linearGradient id="mtIc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2FA394"/><stop offset=".55" stop-color="#3F7FC9"/><stop offset="1" stop-color="#6E58C9"/></linearGradient>
@@ -274,7 +282,7 @@ button { font: inherit; color: inherit; }
 <g transform="translate(800 92) scale(1.1) translate(-1012.5 -505)"><path d="M1026.94 733.898C1026.94 733.898 1036.99 727.684 1044.68 727.683C1052.38 727.682 1062.6 733.898 1062.6 733.898V895.391C1062.6 895.391 1099.26 884.255 1109.39 895.391C1116.15 902.816 1109.39 918.24 1109.39 918.24H1026.94V733.898Z" fill="currentColor"/><path d="M999.111 733.898C999.111 733.898 989.06 727.684 981.37 727.683C973.677 727.682 963.456 733.898 963.456 733.898V895.391C963.456 895.391 926.797 884.255 916.659 895.391C909.901 902.816 916.659 918.24 916.659 918.24H999.111V733.898Z" fill="currentColor"/><path d="M1026.53 652.95L999.033 638.604V895.648H946.235L949.508 529.924L999.033 521.902V623.347H1026.53V521.902L1075.73 529.924L1079.33 895.648H1026.53V652.95Z" fill="currentColor"/><path d="M910.89 1013.97H898.374V1120.6H874.344V945.384H898.374V992.942H910.89V945.384H934.919V1120.6H910.89V1013.97ZM985.171 1120.6V1013.97H972.655V1120.6H948.626V971.916C948.626 953.393 960.641 941.379 978.913 941.379C997.186 941.379 1009.2 953.393 1009.2 971.916V1120.6H985.171ZM972.655 992.942H985.171V970.665C985.171 966.66 982.668 963.906 978.913 963.906C975.159 963.906 972.655 966.66 972.655 970.665V992.942ZM1022.97 945.384H1047V1099.57H1078.53V1120.6H1022.97V945.384ZM1117.38 995.446L1107.62 981.428V1120.6H1083.59V945.384H1107.62L1117.38 960.652L1127.14 945.384H1151.17V1120.6H1127.14V981.428L1117.38 995.446Z" fill="currentColor"/><g class="h-helmet"><path d="M989.394 727.661C986.477 727.609 983.004 727.47 981.686 727.354C980.368 727.232 974.19 726.605 967.957 725.955C917.499 720.684 863.513 705.058 846.73 690.865C842.7 687.452 840.971 684.37 840.971 680.585C840.971 676.876 843.202 673.492 847.897 670.079C851.212 667.67 859.662 663.659 865.853 661.552L869.8 660.205V656.02C869.8 650.157 870.933 641.212 872.875 631.686C880.33 595.198 903.757 561.316 937.412 538.347C951.243 528.903 970.071 519.83 983.944 515.923C991.048 513.921 993.725 513.729 995.949 515.047C999.608 517.212 999.532 516.335 999.532 557.096C999.532 598.559 999.416 597.328 1003.63 599.168C1005.3 599.898 1021.08 600.223 1035.83 600.157L1035.22 655.312C1034.92 655.31 1034.62 655.308 1034.32 655.306C1017.54 655.19 1007.23 655.346 1005.67 655.729C1004.32 656.066 1002.47 657.012 1001.55 657.842L999.876 659.352L999.532 691.858L999.189 724.37L996.945 726.059C994.851 727.644 994.364 727.748 989.394 727.661Z" fill="url(#hmA)"/><path d="M995.347 655.254L995.954 600.099C1008.77 600.042 1020.8 599.69 1022.08 599.052C1026.05 597.067 1025.87 598.901 1026.24 556.748C1026.5 527.806 1026.8 517.543 1027.42 516.632C1028.62 514.844 1031.93 513.868 1035.24 514.315C1039.71 514.919 1055.08 520.294 1063.13 524.073C1079.54 531.764 1091.01 539.247 1104.85 551.303C1125.37 569.176 1140.02 590.932 1148.76 616.536C1152.71 628.111 1155.98 645.774 1155.98 655.567C1155.98 658.638 1156.24 660.362 1156.72 660.362C1157.14 660.362 1159.93 661.273 1162.94 662.393C1177.69 667.879 1185.53 674.862 1184.61 681.7C1183.65 688.938 1172.09 696.879 1151.17 704.686C1120.84 716 1082.75 723.859 1042.03 727.191C1032.41 727.98 1030.29 727.737 1027.9 725.554L1026.24 724.045L1026.24 692.345C1026.22 658.266 1026.29 658.968 1022.59 656.647C1020.74 655.482 1019.83 655.423 995.347 655.254Z" fill="url(#hmB)"/></g></g>
 </svg></span></div></li>
       <li class="beat big"><span class="node"></span><div class="card"><div><div class="kick"><span class="type">Cooperative training</span><span>June to December 2026</span></div><h3>Software developer, King Abdulaziz Hospital IT Department</h3><p>Six months in a hospital, building two systems with the clinical and IT staff who use them. Healthcare wasn't my plan; it turned out to be what I was looking for.</p></div></div></li>
-      <li class="beat"><span class="node"></span><div class="card"><div><div class="kick"><span class="type">Co-op system</span><span>June to December 2026</span></div><h3>ED Patient Journey: where every patient is, right now</h3><p>Staff scan a patient's wristband at each stage of their emergency visit, and every desk sees live waiting times against the department's targets. I turned my supervisor's prototype into a working system, piloted it across the Emergency Department, and reworked it from the staff's feedback until it was installed.</p><a class="more" href="index.html#ed">See the ED Patient Journey</a></div><span class="cover cover-ed bare" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <li class="beat"><span class="node"></span><div class="card"><div><div class="kick"><span class="type">Co-op system</span><span>June to December 2026</span></div><h3>ED Patient Journey: where every patient is, right now</h3><p>Staff scan a patient's wristband at each stage of their emergency visit, and every desk sees live waiting times against the department's targets. I turned a validated prototype into a working system, piloted it across the whole Emergency Department with more than 500 patient visits, and refined it with the clinical staff until it was installed.</p><a class="more" href="index.html#ed">See the ED Patient Journey</a></div><span class="cover cover-ed bare" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs><linearGradient id="edBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#061D45"/><stop offset="1" stop-color="#172C66"/></linearGradient>
 <linearGradient id="edIc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3C84C8"/><stop offset="1" stop-color="#22509F"/></linearGradient>
 <radialGradient id="edGl"><stop offset="0" stop-color="#3C84C8" stop-opacity=".55"/><stop offset="1" stop-color="#3C84C8" stop-opacity="0"/></radialGradient>
@@ -297,8 +305,8 @@ button { font: inherit; color: inherit; }
 <rect x="654" y="304" width="292" height="292" rx="72" fill="#2A5FB8" stroke="#68A6EE" stroke-width="3"/>
 <path d="M1091.8 829.6 C1086.1 827.5 1083.3 825.4 1080.2 820.8 L1077.5 816.6 L1077.2 678.1 C1077.0 581.6 1077.2 538.4 1078.0 535.8 C1080.4 527.5 1088.6 521.6 1098.1 521.6 C1106.0 521.5 1112.4 525.5 1116.2 532.9 L1119.0 538.2 L1119.0 604.8 L1119.0 671.5 L1131.0 659.5 L1142.9 647.6 L1139.9 645.6 C1138.3 644.4 1135.8 641.1 1134.4 638.2 C1132.2 633.9 1131.8 632.0 1132.2 627.1 C1132.8 619.2 1136.1 614.1 1143.1 610.6 C1148.4 608.0 1148.5 608.0 1172.5 608.0 C1196.5 608.0 1196.6 608.0 1201.9 610.6 C1205.3 612.3 1208.1 614.7 1209.8 617.3 L1212.5 621.4 L1212.5 648.5 L1212.5 675.7 L1209.5 680.0 C1201.9 691.0 1185.3 691.9 1176.4 681.8 L1173.2 678.2 L1163.0 688.5 L1152.7 698.8 L1182.5 750.5 C1209.4 797.1 1212.4 802.8 1212.8 807.5 C1213.3 813.7 1211.8 818.9 1208.3 823.1 C1200.0 832.9 1183.3 832.8 1175.9 822.8 C1174.5 821.0 1161.8 799.4 1147.6 774.7 C1126.5 738.2 1121.5 730.2 1120.4 731.1 C1119.2 732.0 1119.0 739.6 1119.0 773.0 L1119.0 813.8 L1116.2 819.1 C1111.4 828.2 1100.6 832.9 1091.8 829.6 Z M1240.9 829.7 C1234.9 827.5 1231.3 824.3 1228.6 818.8 L1226.0 813.6 L1226.0 675.9 L1226.0 538.2 L1228.8 532.9 C1232.6 525.5 1239.0 521.5 1246.9 521.6 C1255.9 521.6 1263.2 526.4 1266.5 534.2 C1267.8 537.4 1268.0 545.3 1268.0 590.8 L1268.0 643.6 L1274.9 641.3 C1285.5 637.8 1300.2 636.4 1311.7 637.9 C1323.5 639.5 1331.0 641.9 1342.5 647.8 C1349.8 651.6 1353.3 654.4 1361.5 662.5 C1379.4 680.4 1387.0 698.4 1387.0 723.5 C1387.0 762.5 1361.8 795.1 1323.2 806.3 C1316.8 808.1 1313.0 808.4 1301.0 808.4 C1288.2 808.4 1285.5 808.1 1277.7 805.7 C1272.9 804.2 1268.8 803.0 1268.6 803.0 C1268.4 803.0 1268.0 806.1 1267.8 810.0 C1267.5 815.7 1266.9 817.7 1264.4 821.2 C1259.1 828.8 1248.7 832.6 1240.9 829.7 Z M1311.6 765.6 C1335.8 759.2 1349.7 735.6 1343.5 711.6 C1339.3 695.7 1324.9 682.8 1308.3 680.1 C1295.8 678.1 1280.8 682.5 1272.2 690.7 L1268.0 694.7 L1268.0 723.0 L1268.0 751.3 L1272.3 755.5 C1282.1 764.9 1298.5 769.1 1311.6 765.6 Z" fill="#fff" transform="scale(0.6667)"/>
 </svg></span></div></li>
-      <li class="beat paper big"><span class="node"><span class="burst"></span></span><div class="card"><div><div class="kick"><span class="type">Publication</span><span>December 2026</span></div><h3>Halm, published in <i>Sensors</i></h3><p>Our graduation project became a peer-reviewed paper. I'm the second author.</p><ul class="facts"><li class="gold">Peer-reviewed</li><li>92.2% mAP@50</li></ul><p class="by"><i>Sensors</i> (MDPI), volume 26</p></div><span class="emblem" aria-hidden="true"><svg viewBox="0 0 120 150" class="paper"><rect x="18" y="10" width="84" height="112" fill="var(--plum2)" stroke="var(--line)" stroke-width="2"/><rect x="30" y="26" width="46" height="6" fill="var(--mist)"/><rect x="30" y="40" width="60" height="4" fill="var(--dim)"/><rect x="30" y="50" width="60" height="4" fill="var(--dim)"/><rect x="30" y="60" width="42" height="4" fill="var(--dim)"/><rect x="30" y="76" width="60" height="4" fill="var(--dim)"/><rect x="30" y="86" width="52" height="4" fill="var(--dim)"/><polygon points="92,104 106,122 92,140 78,122" fill="var(--signal)"/></svg></span></div></li>
-      <li class="beat"><span class="node"></span><div class="card"><div><div class="kick"><span class="type">Study</span><span>December 2026</span></div><h3>B.Sc. Computer Science, completed</h3><p>The co-op was the final term. Both hospital systems handed over, degree done.</p></div><span class="emblem" aria-hidden="true"><svg viewBox="0 0 120 120" class="cap"><polygon points="60,22 112,44 60,66 8,44" fill="var(--lilac)"/><path d="M30 54 V78 C30 90 90 90 90 78 V54 L60 66 Z" fill="var(--violet)"/><line x1="104" y1="47" x2="104" y2="80" stroke="var(--signal)" stroke-width="3"/><polygon points="104,78 111,88 104,98 97,88" fill="var(--signal)"/></svg></span></div></li>
+      <li class="beat paper big"><span class="node"></span><div class="card"><div><div class="kick"><span class="type">Publication</span><span>December 2026</span></div><h3>Halm, published in <i>Sensors</i></h3><p>Our graduation project became a peer-reviewed paper. I'm the second author.</p><ul class="facts"><li class="gold">Peer-reviewed</li><li>92.2% mAP@50</li></ul><p class="by"><i>Sensors</i> (MDPI), volume 26</p></div><span class="emblem" aria-hidden="true"><svg viewBox="0 0 120 150" class="paper"><rect x="18" y="10" width="84" height="112" fill="var(--plum2)" stroke="var(--line)" stroke-width="2"/><rect x="30" y="26" width="46" height="6" fill="var(--mist)"/><rect x="30" y="40" width="60" height="4" fill="var(--dim)"/><rect x="30" y="50" width="60" height="4" fill="var(--dim)"/><rect x="30" y="60" width="42" height="4" fill="var(--dim)"/><rect x="30" y="76" width="60" height="4" fill="var(--dim)"/><rect x="30" y="86" width="52" height="4" fill="var(--dim)"/><polygon points="92,104 106,122 92,140 78,122" fill="var(--signal)"/></svg></span></div></li>
+      <li class="beat"><span class="node"></span><div class="card beside"><div><div class="kick"><span class="type">Study</span><span>December 2026</span></div><h3>B.Sc. Computer Science, completed</h3><p>The co-op was the final term. Both hospital systems handed over, degree done.</p></div><span class="emblem" aria-hidden="true"><svg viewBox="0 0 120 120" class="cap"><polygon points="60,22 112,44 60,66 8,44" fill="var(--lilac)"/><path d="M30 54 V78 C30 90 90 90 90 78 V54 L60 66 Z" fill="var(--violet)"/><line x1="104" y1="47" x2="104" y2="80" stroke="var(--signal)" stroke-width="3"/><polygon points="104,78 111,88 104,98 97,88" fill="var(--signal)"/></svg></span></div></li>
     </ol>
   </section>
 
@@ -319,70 +327,91 @@ button { font: inherit; color: inherit; }
 <script>
 (() => {
   const root = document.documentElement, j = document.getElementById('journey');
-  const svg = j.querySelector('.thread'), pa = svg.querySelector('.a'), pb = svg.querySelector('.b'), pg = svg.querySelector('.ghost'), head = svg.querySelector('.head');
+  const thread = j.querySelector('.thread'), svgs = [...thread.querySelectorAll('svg')], line = thread.querySelector('.line'), track = j.querySelector('.track'), pen = track.querySelector('.pen'), head = pen.firstChild;
+  const pa = thread.querySelector('.a'), pb = thread.querySelector('.b'), pg = thread.querySelector('.ghost');
   const beats = [...j.querySelectorAll('.beat')], years = [...j.querySelectorAll('.year')];
-  const dot = document.querySelector('.open .mark .dot'), falling = document.getElementById('falling'), bar = document.getElementById('progress');
+  const dot = document.querySelector('.open .mark .dot'), bar = document.getElementById('progress');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let la = 0, lb = 0, ys = [], startPt = [0, 0];
+  // everything measured once, in page coordinates, so scrolling never has to ask the browser for layout
+  let ys = [], spans = [], curve = [], H = 0, top = 0, at = 0, max = 0, extra = 0, edge = 0, off = [0, 0], size = .12;
 
-  // rhombus bursts for awards and the paper
-  j.querySelectorAll('.burst').forEach(b => { for (let k = 0; k < 10; k++) { const i = document.createElement('i'), a = k / 10 * Math.PI * 2, r = 34 + (k % 3) * 10; i.style.setProperty('--x', Math.cos(a) * r + 'px'); i.style.setProperty('--y', Math.sin(a) * r + 'px'); i.style.animationDelay = (k % 2) * .06 + 's'; b.appendChild(i); } });
+
+  // where the page's parts sit; cheap, so it can follow a phone's address bar sliding away
+  const place = () => {
+    const r = j.getBoundingClientRect(), sy = scrollY;
+    top = r.top + sy; at = parseFloat(getComputedStyle(line).top); max = document.documentElement.scrollHeight - innerHeight;
+    extra = Math.max(0, H - (max + at - top)); // how far short of the last milestone the reading line would stop
+    // where the dot of the name sits, seen from the start of the thread
+    if (dot) { const q = dot.getBoundingClientRect(); off = [q.left + q.width / 2 - r.left, q.top + q.height / 2 - r.top]; size = dot.getScreenCTM().a; }
+    wake();
+  };
 
   const build = () => {
     const r = j.getBoundingClientRect();
-    svg.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
-    const pts = beats.map(b => { const n = b.querySelector('.node').getBoundingClientRect(); return [n.left + n.width / 2 - r.left, n.top + n.height / 2 - r.top]; });
-    ys = pts.map(p => p[1]); startPt = [pts[0][0], 0];
     const w = Math.min(30, r.width * .04);
-    const strand = s => {
-      let d = `M${startPt[0]} ${startPt[1]} C${startPt[0] + s * w} ${pts[0][1] * .4}, ${pts[0][0] + s * w} ${pts[0][1] * .7}, ${pts[0][0]} ${pts[0][1]}`;
-      for (let i = 1; i < pts.length; i++) {
-        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], dy = y1 - y0, side = (i % 2 ? -1 : 1) * s * w;
-        d += ` C${x0 + side} ${y0 + dy * .4}, ${x1 + side} ${y1 - dy * .4}, ${x1} ${y1}`;
-      }
-      return d;
-    };
-    pa.setAttribute('d', strand(1)); pb.setAttribute('d', strand(-1)); pg.setAttribute('d', strand(1));
-    la = pa.getTotalLength(); lb = pb.getTotalLength();
-    pa.style.strokeDasharray = la; pb.style.strokeDasharray = lb;
-    update();
+    const mid = beats.map(b => { const n = b.querySelector('.node').getBoundingClientRect(); return [n.left + n.width / 2 - r.left, n.top + n.height / 2 - r.top]; });
+    const left = Math.min(...mid.map(p => p[0])) - w - 6, width = Math.max(...mid.map(p => p[0])) + w + 20 - left;
+    const pts = mid.map(([x, y]) => [x - left, y]);
+    ys = pts.map(p => p[1]); H = ys[ys.length - 1];
+    thread.style.left = left + 'px'; edge = left; thread.style.width = width + 'px'; thread.style.height = track.style.height = H + 'px';
+    svgs.forEach(v => v.setAttribute('viewBox', `0 0 ${width} ${H}`));
+    spans = years.map(s => { const b = s.getBoundingClientRect(); return [b.top - r.top, b.bottom - r.top]; });
+    const [x0, y0] = pts[0];
+    const strand = s => [[[x0, 0], [x0 + s * w, y0 * .4], [x0 + s * w, y0 * .7], [x0, y0]],
+      ...pts.slice(1).map(([x, y], i) => { const [px, py] = pts[i], dy = y - py, side = (i % 2 ? 1 : -1) * s * w; return [[px, py], [px + side, py + dy * .4], [x + side, y - dy * .4], [x, y]]; })];
+    const d = c => `M${c[0][0].join(' ')} ` + c.map(k => `C${k.slice(1).map(q => q.join(' ')).join(', ')}`).join(' ');
+    curve = strand(1);
+    pa.setAttribute('d', d(curve)); pb.setAttribute('d', d(strand(-1))); pg.setAttribute('d', d(curve));
+    place();
   };
 
-  const lenAt = (p, L, y) => { let lo = 0, hi = L; for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2; p.getPointAtLength(m).y < y ? lo = m : hi = m; } return lo; };
+  // where the thread is, sideways, at a given height
+  const xAt = y => {
+    const k = curve.find(c => y <= c[3][1]) || curve[curve.length - 1];
+    const at = (t, n) => { const u = 1 - t; return u * u * u * k[0][n] + 3 * u * u * t * k[1][n] + 3 * u * t * t * k[2][n] + t * t * t * k[3][n]; };
+    let lo = 0, hi = 1; for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; at(m, 1) < y ? lo = m : hi = m; }
+    return at(lo, 0);
+  };
 
-  const update = () => {
-    const r = j.getBoundingClientRect(), line = innerHeight * .6;
-    // at the very end of the page the reading line can't reach the last beat, so finish the thread
-    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
-    const y = reduce || atEnd ? r.height : Math.max(0, Math.min(r.height, line - r.top));
-    const da = lenAt(pa, la, y), db = lenAt(pb, lb, y);
-    pa.style.strokeDashoffset = la - da; pb.style.strokeDashoffset = lb - db;
-    const tip = pa.getPointAtLength(da);
-    head.setAttribute('transform', `translate(${tip.x} ${tip.y})`);
-    head.style.opacity = y > 4 && y < r.height - 4 ? 1 : 0;
+  const DOT = [[6, -93.5], [84, -16.5], [-6, 93.5], [-86, 17.5]], GEM = [[0, -9], [7, 0], [0, 9], [-7, 0]];
+  let drawn = -1;
+  const draw = (y, fall) => {
+    const x = edge + xAt(y), e = reduce ? 1 : fall * fall * (3 - 2 * fall);
+    head.style.transform = `translate3d(${off[0] + (x - off[0]) * e}px, ${off[1] * (1 - e)}px, 0) rotate(${e * 180}deg)`;
+    if (e !== drawn) {
+      // from the pen's own dot to the thread's diamond, corner by corner
+      head.style.setProperty('--shape', `polygon(${DOT.map((p, i) => p.map((v, n) => 30 + v * size * (1 - e) + GEM[i][n] * e + 'px').join(' ')).join(', ')})`);
+      head.style.setProperty('--glow', e); drawn = e;
+    }
+    head.style.opacity = fall > 0 && y < H - 1 ? 1 : 0; // before: the dot in the name. After: the last milestone's own diamond
+    if (dot && !reduce) dot.style.opacity = fall > 0 ? 0 : 1;
     beats.forEach((b, i) => {
       const on = ys[i] <= y + 2;
-      if (on && !b.classList.contains('lit') && (b.classList.contains('award') || b.classList.contains('paper')) && !reduce) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+      if (on === b.classList.contains('lit')) return;
       b.classList.toggle('lit', on);
       const cv = b.querySelector('.cover');
       if (cv && on && !cv.classList.contains('live')) { cv.classList.add('live'); if (cv.classList.contains('cover-najm')) cv.classList.add('fly'); }
     });
-    years.forEach(s => { const sr = s.getBoundingClientRect(); s.classList.toggle('on', sr.top < line && sr.bottom > line); });
-    // the pen dot falls from the mark to the start of the thread
-    if (!reduce && dot) {
-      const d = dot.getBoundingClientRect(), target = [r.left + startPt[0], r.top + 6];
-      const t = Math.max(0, Math.min(1, (scrollY) / (innerHeight * .55)));
-      if (t > 0 && t < 1) {
-        const e = t * t * (3 - 2 * t), x = d.left + d.width / 2 + (target[0] - d.left - d.width / 2) * e, yy = d.top + d.height / 2 + (target[1] - d.top - d.height / 2) * e;
-        falling.style.opacity = 1; falling.style.transform = `translate(${x - 8}px, ${yy - 10}px) rotate(${e * 180}deg)`; dot.style.opacity = 0;
-      } else { falling.style.opacity = 0; dot.style.opacity = t >= 1 ? 0 : 1; }
-    }
-    const max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    years.forEach((s, i) => s.classList.toggle('on', spans[i][0] < y && spans[i][1] > y));
   };
 
-  addEventListener('scroll', update, { passive: true });
-  addEventListener('resize', build);
+  let frame = 0;
+  const step = () => {
+    frame = 0;
+    const sy = scrollY;
+    // near the end of the page the reading line slides down to meet the last milestone
+    const p = extra ? Math.max(0, Math.min(1, (sy - max + extra * 2) / (extra * 2))) : 0, slide = extra * p * p;
+    line.style.transform = pen.style.transform = slide ? `translateY(${slide}px)` : '';
+    // the falling dot lands exactly when the reading line reaches the top of the thread, and becomes the diamond
+    draw(reduce ? H : Math.max(0, Math.min(H, sy + at - top + slide)), Math.max(0, Math.min(1, sy / Math.max(1, top - at))));
+    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, sy / max)) : 0})`;
+  };
+  const wake = () => { if (!frame) frame = requestAnimationFrame(step); };
+
+  addEventListener('scroll', wake, { passive: true });
+  addEventListener('resize', place);
+  // rebuild only when the journey itself changes size; a taller window just moves the reading line
+  new ResizeObserver(build).observe(j);
   document.fonts.ready.then(build);
   addEventListener('load', build);
   build();

@@ -147,6 +147,15 @@ button { font: inherit; color: inherit; }
 
 .note { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 60px; font-size: 13px; color: var(--dim); }
 
+/* short screens, such as a closed iPhone Duo: keep the scroll line clear of the years */
+@media (max-height: 700px) {
+  .open { padding: 72px 20px 64px; }
+  .open .mark { width: min(340px, 62vw, 36vh); }
+  .open h1 { margin-top: 18px; }
+  .open .sub { margin-top: 14px; }
+  .open .span { margin-top: 18px; }
+  .open .cue { bottom: 20px; width: max-content; max-width: calc(100% - 40px); }
+}
 @media (max-width: 860px) {
   .journey { grid-template-columns: 46px minmax(0, 1fr); }
   .year { grid-template-columns: subgrid; }

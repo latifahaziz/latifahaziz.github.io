@@ -119,7 +119,7 @@
       labels: [{ t: 'inertial sensor, helmet movement', x: 6, y: 7, cls: '' }, { t: 'fall', x: 61, y: 3.5, cls: 'sig' }, { t: 'alert sent, with the GPS location', x: 94, y: 84, cls: 'r key' }],
       wires: [{ d: [[64, 16], [88, 16], [88, 78]] }] });
     // 2 the results as four dotted gauges: each ring is 30 dots, lit in proportion
-    const res = [[92.2, 'detection accuracy'], [91.5, 'precision'], [87.7, 'recall'], [91.7, 'falls caught']];
+    const res = [[92.2, 'hazard detection (mAP@50)'], [91.5, 'precision'], [87.7, 'recall'], [91.7, 'falls caught']];
     const G = [[28, 30], [72, 30], [28, 72], [72, 72]];
     S.push({ cells: i => { const g = Math.floor(i / 30), k = i % 30; if (g > 3) return H({ x: 50, y: 50, s: 1 });
         const [cx, cy] = G[g], ang = -Math.PI / 2 + k / 30 * Math.PI * 2, lit = k < Math.round(res[g][0] / 100 * 30);

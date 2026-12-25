@@ -822,3 +822,13 @@ html.fold .rail-id .mark { width: 38px; }
 /* the project marks float free of their squares, in the identity's own colours */
 .cover.bare { background: radial-gradient(closest-side, color-mix(in srgb, var(--violet) 12%, transparent), transparent); outline: 0; color: var(--lilac); }
 .doors .cover.bare, .also .cover.bare { margin-bottom: 4px; }
+
+/* no word left alone on a last line: short texts get the width to stay on one line, and share their words evenly when they can't */
+.ch-q { max-width: 36em; }
+.ch-part { max-width: 62em; }
+.also-intro { max-width: 52em; }
+.contact > p:not(.fine):not(.links) { max-width: 44em; }
+.foot p { max-width: 76em; }
+h1, h2, h3, .ch-q, .ch-part, .ch-where, .also-intro, .contact > p, .foot p, .door-q, .door-out, .also li span, .hello-meta span { text-wrap: balance; }
+p, figcaption { text-wrap: balance; }
+@media (max-width: 460px) { #itkb-title { font-size: 9.6vw; white-space: nowrap; } }

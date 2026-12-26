@@ -15,10 +15,21 @@
     const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf);
   }
   const rail = $('.rail');
+  const veil = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'veil' }));
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const id = a.getAttribute('href'); const el = id.length > 1 && $(id); if (!el) return;
     e.preventDefault(); rail.classList.remove('open'); $('.chapters-btn').setAttribute('aria-expanded', 'false');
     const off = innerWidth <= 900 ? -58 : 0;
+    const far = Math.abs(el.getBoundingClientRect().top + off) > innerHeight * 2;
+    // a far jump, such as "Get in touch" from the top, fades out and in rather than racing past every chapter
+    if (far && !calm) {
+      veil.classList.add('on');
+      setTimeout(() => {
+        lenis ? lenis.scrollTo(el, { offset: off, immediate: true, force: true }) : scrollTo({ top: el.getBoundingClientRect().top + scrollY + off, behavior: 'instant' });
+        requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.remove('on')));
+      }, 200);
+      return;
+    }
     lenis ? lenis.scrollTo(el, { offset: off }) : scrollTo({ top: el.getBoundingClientRect().top + scrollY + off, behavior: calm ? 'auto' : 'smooth' });
   }));
   $('.chapters-btn').addEventListener('click', e => { const o = rail.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', String(o)); });

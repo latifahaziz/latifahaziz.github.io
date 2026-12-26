@@ -832,3 +832,7 @@ html.fold .rail-id .mark { width: 38px; }
 h1, h2, h3, .ch-q, .ch-part, .ch-where, .also-intro, .contact > p, .foot p, .door-q, .door-out, .also li span, .hello-meta span { text-wrap: balance; }
 p, figcaption { text-wrap: balance; }
 @media (max-width: 460px) { #itkb-title { font-size: 9.6vw; white-space: nowrap; } }
+
+/* the fade used for far jumps between chapters */
+.veil { position: fixed; inset: 0; z-index: 15; background: var(--night); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+.veil.on { opacity: 1; }

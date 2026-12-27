@@ -198,7 +198,7 @@ h1, h3, .open .sub, .cap, .by, .close p, .note { text-wrap: balance; }
   .thread .line, .track { display: none; }
 }
 </style>
-<script defer src="https://cloud.umami.is/script.js" data-website-id="a13ec1c2-bc68-4259-80f6-d5b58a8b8b64"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="a13ec1c2-bc68-4259-80f6-d5b58a8b8b64" data-auto-track="false"></script>
 <script defer src="visit-time.js"></script>
 </head>
 <body>
@@ -421,6 +421,14 @@ h1, h3, .open .sub, .cap, .by, .close p, .note { text-wrap: balance; }
   build();
 
   // two ways through the same story: in full, or in a minute
+  // each is counted as its own page in Umami, so "In a minute" never shows up as the journey
+  let counted = null;
+  const countView = on => {
+    if (counted === on) return; counted = on;
+    window.viewUrl = on ? '/in-a-minute.html' : '/journey.html';
+    const go = () => { try { window.umami?.track(p => ({ ...p, url: window.viewUrl, title: on ? 'In a minute' : 'The journey' }))?.catch?.(() => {}); } catch (e) {} };
+    if (window.umami) go(); else document.querySelector('script[data-website-id]')?.addEventListener('load', go, { once: true });
+  };
   const vFull = document.getElementById('v-full'), vQuick = document.getElementById('v-quick');
   const setQuick = (on, push) => {
     j.classList.toggle('quick', on);
@@ -428,6 +436,7 @@ h1, h3, .open .sub, .cap, .by, .close p, .note { text-wrap: balance; }
     if (on) vQuick.setAttribute('aria-current', 'page'); else vFull.setAttribute('aria-current', 'page');
     if (push) history.replaceState(null, '', on ? '?quick' : location.pathname);
     requestAnimationFrame(build);
+    countView(on);
   };
   vFull.onclick = e => { e.preventDefault(); setQuick(false, true); };
   vQuick.onclick = e => { e.preventDefault(); setQuick(true, true); const top = j.getBoundingClientRect().top + scrollY - 70; if (scrollY < top) scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' }); };

@@ -5,7 +5,8 @@
   let shown = 0, since = document.hidden ? 0 : performance.now(), next = 0, timer = 0, leaves = 0;
 
   const seconds = () => (shown + (since ? performance.now() - since : 0)) / 1000;
-  const send = (name, data) => { try { window.umami?.track(name, data)?.catch?.(() => {}); } catch (e) {} };
+  // a page with two views (the journey and its one-minute version) names the one on screen in window.viewUrl
+  const send = (name, data) => { try { window.umami?.track(p => ({ ...p, name, data, ...(window.viewUrl && { url: window.viewUrl }) }))?.catch?.(() => {}); } catch (e) {} };
 
   // backup for in-app browsers that close without telling the page
   const plan = () => {

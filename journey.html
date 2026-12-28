@@ -175,7 +175,7 @@ h1, h3, .open .sub, .cap, .by, .close p, .note { text-wrap: balance; }
   .year > ol { grid-column: 1 / 3; }
   .beat { grid-column: 1 / 3; }
   .card { grid-template-columns: 1fr; padding: 14px 0 14px 12px; gap: 14px; }
-  .beat.big.lit .card { padding: 16px; }
+  .beat.big .card { padding: 16px; } /* the same before and after it lights up, so lighting never moves the thread */
   .cover.bare { width: 100%; max-width: 360px; }
   .emblem { justify-self: start; width: auto; }
   .emblem svg { width: 72px; }

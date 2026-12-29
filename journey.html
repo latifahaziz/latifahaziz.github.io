@@ -153,6 +153,9 @@ button { font: inherit; color: inherit; }
 
 .note { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 60px; font-size: 13px; color: var(--dim); }
 
+/* justified card text, with hyphens on phones so the narrow column has no wide gaps */
+.card p:not(.by) { text-align: justify; text-justify: inter-word; text-wrap: pretty; }
+@media (max-width: 600px) { .card p { hyphens: auto; } }
 /* no word left alone on a last line */
 p { text-wrap: balance; }
 h1, h3, .open .sub, .cap, .by, .close p, .note { text-wrap: balance; }

@@ -836,3 +836,7 @@ p, figcaption { text-wrap: balance; }
 /* the fade used for far jumps between chapters */
 .veil { position: fixed; inset: 0; z-index: 15; background: var(--night); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
 .veil.on { opacity: 1; }
+
+/* justified paragraphs. Only real paragraphs; filled lines (pretty, not balance) so justifying never opens wide gaps */
+.hello p:not(.hello-meta), .step p:not(.made), .ch-q, .ch-part, .also-intro, .also li > p, .contact > p:not(.fine):not(.links) { text-align: justify; text-justify: inter-word; text-wrap: pretty; }
+@media (max-width: 600px) { .hello p, .step p, .ch-part, .also-intro, .also li > p, .contact > p { hyphens: auto; } .ch-q { text-align: left; text-wrap: balance; } }

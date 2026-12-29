@@ -840,3 +840,8 @@ p, figcaption { text-wrap: balance; }
 /* justified paragraphs. Only real paragraphs; filled lines (pretty, not balance) so justifying never opens wide gaps */
 .hello p:not(.hello-meta), .step p:not(.made), .ch-q, .ch-part, .also-intro, .also li > p, .contact > p:not(.fine):not(.links) { text-align: justify; text-justify: inter-word; text-wrap: pretty; }
 @media (max-width: 600px) { .hello p, .step p, .ch-part, .also-intro, .also li > p, .contact > p { hyphens: auto; } .ch-q { text-align: left; text-wrap: balance; } }
+
+/* the headline: the name on its own line, the sentence smaller beneath it */
+.hello h1.lede .hi { display: block; }
+.hello h1.lede .rest { display: block; margin-top: .35em; font-size: clamp(19px, .52em, 34px); line-height: 1.3; font-weight: 440; color: var(--text-2); max-width: 30em; text-wrap: balance; }
+@media (min-width: 1101px) { .hello h1.lede { max-width: none; font-size: clamp(40px, 4vw, 64px); } }

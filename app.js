@@ -102,7 +102,7 @@
       labels: [...deskLabels, { html: `<span class="keys">${[['l', 'on time'], ['v', 'near the target'], ['s', 'past it']].map(([c, t]) => `<span class="key-row"><i style="background:${COL[c]}"></i>${t}</span>`).join('')}</span>`, x: 5, y: 8, cls: '' }] });
     // 2 several hands: five layers
     const who = ['My supervisor', 'Me', 'IT team', 'Me', 'Me'];
-    const what = ['prototype', 'desktop app', 'service, web pilot', 'updated workflow', 'tested, installed'];
+    const what = ['prototype', 'desktop app', 'service, web version', 'updated workflow', 'tested, live'];
     const mine = [1, 3, 4];
     const layers = (fade) => i => { const row = Math.floor(i / 8), k = i % 8; const me = mine.includes(row); if (k > 5) return H({ x: 40, y: 16 + row * 16, s: 1 }); return { x: 40, dx: 1.5 + k * 5.6, y: 16 + row * 16, s: 3.4, c: me ? (k === 0 ? 's' : 'l') : 'm', o: (fade && row === 1) ? .12 : me ? 1 : .45 }; };
     const layerLabels = (fade) => [...what.map((t, row) => ({ t, x: 34, y: 13.5 + row * 16, cls: 'r' + (mine.includes(row) ? ' key' : '') })), ...who.map((t, row) => ({ t, x: 40, dx: 36.5, y: 13.5 + row * 16, cls: mine.includes(row) ? 'sig' : '' })),
